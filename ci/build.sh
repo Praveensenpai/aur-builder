@@ -92,10 +92,13 @@ case "$info" in
 esac
 
 # ------------------------------------------------------------------ build ---
-# Pre-install a java provider so paru's interactive provider-selection prompt
-# is never triggered (paru --noconfirm does not auto-resolve provider choices).
-if paru -Si "$PKGNAME" 2>/dev/null | grep -q 'java-runtime'; then
-  pacman -S --noconfirm --needed jre-openjdk-headless &>/dev/null || true
+# Pre-install jdk-openjdk (paru's default provider=1 for java-runtime>=21)
+# so paru never hits the interactive provider-selection prompt. Using the
+# default avoids the conflict paru throws when jre-openjdk-headless is
+# already present and jdk-openjdk (default=1) conflicts with it.
+if curl -sf --max-time 30 "https://aur.archlinux.org/rpc/v5/info?arg[]=${PKGNAME}" \
+    | grep -q 'java-runtime'; then
+  pacman -S --noconfirm --needed jdk-openjdk &>/dev/null || true
 fi
 
 # --aur: never fall back to repo packages, always build from source.
