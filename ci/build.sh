@@ -92,6 +92,12 @@ case "$info" in
 esac
 
 # ------------------------------------------------------------------ build ---
+# Pre-install a java provider so paru's interactive provider-selection prompt
+# is never triggered (paru --noconfirm does not auto-resolve provider choices).
+if paru -Si "$PKGNAME" 2>/dev/null | grep -q 'java-runtime'; then
+  pacman -S --noconfirm --needed jre-openjdk-headless &>/dev/null || true
+fi
+
 # --aur: never fall back to repo packages, always build from source.
 su builder -c "cd /tmp && paru -S --aur --noconfirm --needed ${EXTRADEPS} ${PKGNAME}"
 
