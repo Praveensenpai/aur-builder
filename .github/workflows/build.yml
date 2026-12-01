@@ -61,9 +61,12 @@ jobs:
       - name: Sanitize pkg filenames (strip epoch colons)
         run: |
           set -euo pipefail
+          shopt -s nullglob
           for f in out/*.pkg.tar.*; do
             safe="${f//:/_}"
-            [[ "$f" != "$safe" ]] && mv -- "$f" "$safe"
+            if [[ "$f" != "$safe" ]]; then
+              mv -- "$f" "$safe"
+            fi
           done
 
       - uses: actions/upload-artifact@v4
